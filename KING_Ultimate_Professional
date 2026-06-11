@@ -1,1 +1,128 @@
+class PathFinder {
+
+```
+static directions = [
+    [-1, 0], // 위
+    [0, 1],  // 오른쪽
+    [1, 0],  // 아래
+    [0, -1]  // 왼쪽
+];
+
+static canConnect(board, start, end) {
+
+    const rows = board.length;
+    const cols = board[0].length;
+
+    const visited = Array.from(
+        { length: rows },
+        () =>
+            Array.from(
+                { length: cols },
+                () => Array(4).fill(99)
+            )
+    );
+
+    const queue = [];
+
+    queue.push({
+        row: start.row,
+        col: start.col,
+        dir: -1,
+        turns: 0,
+        path: [[start.row, start.col]]
+    });
+
+    while (queue.length > 0) {
+
+        const current = queue.shift();
+
+        if (
+            current.row === end.row &&
+            current.col === end.col
+        ) {
+            return {
+                success: true,
+                path: current.path
+            };
+        }
+
+        for (
+            let dir = 0;
+            dir < 4;
+            dir++
+        ) {
+
+            const [dr, dc] =
+                this.directions[dir];
+
+            const nextRow =
+                current.row + dr;
+
+            const nextCol =
+                current.col + dc;
+
+            if (
+                nextRow < 0 ||
+                nextRow >= rows ||
+                nextCol < 0 ||
+                nextCol >= cols
+            ) {
+                continue;
+            }
+
+            const nextTurns =
+                current.dir === -1
+                    ? 0
+                    : current.dir === dir
+                    ? current.turns
+                    : current.turns + 1;
+
+            if (nextTurns > 2) {
+                continue;
+            }
+
+            const isEnd =
+                nextRow === end.row &&
+                nextCol === end.col;
+
+            if (
+                !isEnd &&
+                board[nextRow][nextCol] !== 0
+            ) {
+                continue;
+            }
+
+            if (
+                visited[nextRow][nextCol][dir]
+                <= nextTurns
+            ) {
+                continue;
+            }
+
+            visited[nextRow][nextCol][dir] =
+                nextTurns;
+
+            queue.push({
+                row: nextRow,
+                col: nextCol,
+                dir,
+                turns: nextTurns,
+                path: [
+                    ...current.path,
+                    [nextRow, nextCol]
+                ]
+            });
+        }
+    }
+
+    return {
+        success: false,
+        path: []
+    };
+}
+```
+
+}
+
+window.PathFinder = PathFinder;
 
